@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
 
 function Register() {
@@ -6,54 +7,87 @@ function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
 
     try {
       const res = await axios.post("http://localhost:5000/api/auth/register", {
         name,
         email,
         password,
-        // role: "donor",         // default role
-        // coordinates: [0, 0],   // default coordinates
       });
       setMessage(res.data.message);
     } catch (err) {
       console.error(err);
-      setMessage("Registration failed. Please try again.");
+      setError("Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Register</h2>
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px", width: "250px" }}>
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit">Register</button>
-      </form>
-      {message && <p>{message}</p>}
-    </div>
+    <section className="form-section">
+      <div className="form-card stagger-list">
+        <h2>Create Your Account</h2>
+        <p>Join the network and start helping your community today.</p>
+
+        <form className="app-form" onSubmit={handleSubmit}>
+          <div className="input-group">
+            <label htmlFor="register-name">Name</label>
+            <input
+              id="register-name"
+              type="text"
+              placeholder="Your full name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="input-group">
+            <label htmlFor="register-email">Email</label>
+            <input
+              id="register-email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="input-group">
+            <label htmlFor="register-password">Password</label>
+            <input
+              id="register-password"
+              type="password"
+              placeholder="Choose a secure password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-footer">
+            <button className="btn btn-primary" type="submit" disabled={loading}>
+              {loading ? "Registering..." : "Register"}
+            </button>
+            <Link className="muted-link" to="/login">
+              Already have an account?
+            </Link>
+          </div>
+        </form>
+
+        {message && <div className="feedback success">{message}</div>}
+        {error && <div className="feedback error">{error}</div>}
+      </div>
+    </section>
   );
 }
 

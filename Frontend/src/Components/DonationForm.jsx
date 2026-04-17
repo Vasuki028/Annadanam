@@ -2,11 +2,15 @@ import { useState } from "react";
 import { postDonation } from "../api/foodApi";
 
 export default function DonationForm() {
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     foodItem: "",
     quantity: "",
     expiryDate: "",
-    location: ""
+    location: "",
   });
 
   const handleChange = (e) => {
@@ -15,46 +19,90 @@ export default function DonationForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage("");
+    setError("");
+    setLoading(true);
+
     try {
       const res = await postDonation(formData);
-      alert(res.data.message);  // "Food donation posted successfully!"
-      setFormData({ foodItem: "", quantity: "", expiryDate: "", location: "" }); // reset form
+      setMessage(res.data.message || "Food donation posted successfully!");
+      setFormData({ foodItem: "", quantity: "", expiryDate: "", location: "" });
     } catch (err) {
       console.error(err);
-      alert("Error posting donation");
+      setError("Error posting donation. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
-        name="foodItem"
-        placeholder="Food Item"
-        value={formData.foodItem}
-        onChange={handleChange}
-      />
-      <input
-        type="text"
-        name="quantity"
-        placeholder="Quantity"
-        value={formData.quantity}
-        onChange={handleChange}
-      />
-      <input
-        type="date"
-        name="expiryDate"
-        value={formData.expiryDate}
-        onChange={handleChange}
-      />
-      <input
-        type="text"
-        name="location"
-        placeholder="Location"
-        value={formData.location}
-        onChange={handleChange}
-      />
-      <button type="submit">Donate</button>
-    </form>
+    <section className="form-section">
+      <div className="form-card stagger-list">
+        <h2>Post A Food Donation</h2>
+        <p>Share clear details so volunteers can coordinate pickup quickly.</p>
+
+        <form className="app-form" onSubmit={handleSubmit}>
+          <div className="input-group">
+            <label htmlFor="food-item">Food Item</label>
+            <input
+              id="food-item"
+              type="text"
+              name="foodItem"
+              placeholder="Cooked rice, bread packs, fruits..."
+              value={formData.foodItem}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="input-group">
+            <label htmlFor="quantity">Quantity</label>
+            <input
+              id="quantity"
+              type="text"
+              name="quantity"
+              placeholder="Example: Serves 20"
+              value={formData.quantity}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="input-group">
+            <label htmlFor="expiry-date">Best Before</label>
+            <input
+              id="expiry-date"
+              type="date"
+              name="expiryDate"
+              value={formData.expiryDate}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="input-group">
+            <label htmlFor="location">Pickup Location</label>
+            <input
+              id="location"
+              type="text"
+              name="location"
+              placeholder="Area, landmark, city"
+              value={formData.location}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-footer">
+            <button className="btn btn-primary" type="submit" disabled={loading}>
+              {loading ? "Submitting..." : "Submit Donation"}
+            </button>
+          </div>
+        </form>
+
+        {message && <div className="feedback success">{message}</div>}
+        {error && <div className="feedback error">{error}</div>}
+      </div>
+    </section>
   );
 }

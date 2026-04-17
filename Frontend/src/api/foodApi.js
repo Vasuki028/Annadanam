@@ -17,7 +17,7 @@ API.interceptors.request.use((config) => {
 export const postDonation = (data) => API.post("/food/donate", data);
 
 // GET → fetch all donations
-export const getDonations = () => API.get("/food");
+export const getDonations = () => API.get("/food/available");
 
 // PATCH → claim a donation
-export const claimDonation = (id) => API.patch(`/food/${id}/claim`);
+export const claimDonation = (id) => API.patch(`/food/claim/${id}`);
