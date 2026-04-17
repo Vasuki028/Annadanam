@@ -4,26 +4,30 @@ const cors = require('cors');
 require('dotenv').config();
 
 const app = express();
+
+// Middleware
 app.use(cors());
 app.use(express.json());
-
-// Routes
-const authRoutes = require('./Routes/AuthRoutes');
-app.use('/api/auth', authRoutes);
-
-
-const foodRoutes = require('./Routes/FoodRoutes');
-app.use('/api/food', foodRoutes);
-
 
 // MongoDB Connect
 mongoose.connect(process.env.MONGO_URI, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
 }).then(() => {
-    console.log('MongoDB connected');
+    console.log('✅ MongoDB connected');
 }).catch((err) => {
-    console.error('MongoDB connection failed:', err);
+    console.error('❌ MongoDB connection failed:', err.message);
+});
+
+// Routes
+const authRoutes = require('./Routes/AuthRoutes');
+app.use('/api/auth', authRoutes);
+
+const foodRoutes = require('./Routes/FoodRoutes');
+app.use('/api/food', foodRoutes);
+
+app.get("/", (req, res) => {
+  res.send("🚀 Annadanam API is running...");
 });
 
 const PORT = process.env.PORT || 5000;

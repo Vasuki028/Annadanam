@@ -3,37 +3,7 @@ const router = express.Router();
 const authMiddleware = require('../Middleware/AuthMiddleware');
 const FoodDonation = require('../Models/FoodDonation');
 
-// // Protected route for donating food
-// router.post('/donate', authMiddleware, (req, res) => {
-//     res.send(`Hello ${req.user.role}, you can now post surplus food`);
-// });
-
-module.exports = router;
-
-
-// const Donation = require('../Models/Donation');
-
-// router.post('/donate', authMiddleware, async (req, res) => {
-//     const { foodItem, quantity, expiryTime, pickupLocation } = req.body;
-
-//     try {
-//         const newDonation = new Donation({
-//             donor: req.user.id,
-//             foodItem,
-//             quantity,
-//             expiryTime,
-//             pickupLocation
-//         });
-
-//         await newDonation.save();
-
-//         res.status(201).json({ message: "Food donation posted successfully!" });
-//     } catch (err) {
-//         console.error(err);
-//         res.status(500).json({ error: "Server error while posting donation" });
-//     }
-// });
-
+// POST /api/food/donate
 router.post('/donate', authMiddleware, async (req, res) => {
     try {
         const { foodItem, quantity, expiryDate, location } = req.body;
@@ -59,7 +29,7 @@ router.post('/donate', authMiddleware, async (req, res) => {
     }
 });
 
-
+// GET /api/food/available
 router.get('/available', async (req, res) => {
     try {
         const donations = await FoodDonation.find({ status: 'available' }).sort({ createdAt: -1 });
@@ -70,22 +40,56 @@ router.get('/available', async (req, res) => {
     }
 });
 
-
-
-// PATCH route to claim a donation
+// PATCH /api/food/claim/:id
 router.patch('/claim/:id', async (req, res) => {
     try {
         const donation = await FoodDonation.findById(req.params.id);
         if (!donation) return res.status(404).json({ error: 'Donation not found' });
 
+        if (donation.status !== 'available') {
+            return res.status(400).json({ message: 'Donation already claimed or picked' });
+        }
+
         donation.status = 'claimed';
+        donation.claimedAt = new Date();
         await donation.save();
 
-        res.status(200).json({ message: 'Donation claimed successfully!' });
+        res.status(200).json({ message: 'Donation claimed successfully!', donation });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Server error' });
     }
 });
 
+// PATCH /api/food/pick/:id
+router.patch('/pick/:id', async (req, res) => {
+    try {
+        const donation = await FoodDonation.findById(req.params.id);
+        if (!donation) return res.status(404).json({ error: 'Donation not found' });
 
+        if (donation.status !== 'claimed') {
+            return res.status(400).json({ message: 'Donation must be claimed before picking' });
+        }
+
+        donation.status = 'picked';
+        donation.pickedAt = new Date();
+        await donation.save();
+
+        res.status(200).json({ message: 'Donation marked as picked!', donation });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// GET /api/food/claimed
+router.get('/claimed', async (req, res) => {
+    try {
+        const donations = await FoodDonation.find({ status: 'claimed' }).sort({ claimedAt: -1 });
+        res.json(donations);
+    } catch (error) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+module.exports = router;
